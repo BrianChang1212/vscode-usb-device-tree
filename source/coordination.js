@@ -41,10 +41,16 @@ function createCoordination({ vscode, provider, selected, refresh, open, busy, w
     });
   }
   function safeLabel(node) {
-    const value = String(node.product || node.friendlyName || node.name || node.type || 'USB');
-    // Friendly strings are untrusted. Paths and serial-like identities belong only in original details.
+    let value = String(node.product || node.friendlyName || node.name || node.type || 'USB');
+    // Friendly strings are untrusted. Paths and identities belong only in original details.
     if (/[\\/]|[\r\n\t]|S-1-5-|USB#/i.test(value)) return String(node.type || 'USB');
-    return value.slice(0, 160);
+    const serial = typeof node.serialNumber === 'string' ? node.serialNumber.trim() : '';
+    if (serial) {
+      const escaped = serial.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      value = value.replace(new RegExp(escaped, 'gi'), '').replace(/\s+/g, ' ').trim();
+    }
+
+    return value.slice(0, 160) || String(node.type || 'USB');
   }
   function summary(node) {
     const hex = value => Number.isInteger(value) && value >= 0 && value <= 65535 ? value.toString(16).padStart(4, '0') : null;

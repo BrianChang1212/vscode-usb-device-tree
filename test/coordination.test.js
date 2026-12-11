@@ -2,6 +2,25 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Module = require('node:module');
 
+
+test('public labels omit a known serial embedded in product text without hiding normal product names', async t => {
+  for (const name of ['Camera SYNTHETIC-A', 'Camera synthetic-a edition']) {
+    const app = host(t); await app.scan(topology('SYNTHETIC-A', name));
+    const description = await app.call({ version: 1, action: 'describe' });
+    assert.doesNotMatch(JSON.stringify(description), /synthetic-a/i);
+    const target = description.targets.find(item => item.label.includes('Camera'));
+    assert.ok(target);
+    const result = await app.call({ version: 1, action: 'query', target: target.id });
+    assert.doesNotMatch(JSON.stringify(result), /synthetic-a/i);
+    assert.equal(result.status, 'completed');
+    const again = await app.call({ version: 1, action: 'describe' });
+    assert.equal(again.targets.find(item => item.label.includes('Camera')).id, target.id);
+  }
+  const app = host(t); await app.scan(topology('SYNTHETIC-A', 'Camera Model 1234'));
+  const description = await app.call({ version: 1, action: 'describe', selector: 'Camera Model 1234' });
+  assert.equal(description.targets[0].label, 'Camera Model 1234');
+});
+
 function topology(serial = 'SYNTHETIC-A', name = 'Camera') {
   return { controllers: [{ type: 'controller', name: 'Host', instanceId: 'PCI\\SYNTHETIC', ports: [
     { type: 'port', port: 1, status: 'connected', children: [{ type: 'device', product: name,
