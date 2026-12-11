@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.0 — 2026-12-12
+
+- Add versioned AI Center coordination operations with fixed opaque targets and provider-owned confirmation and results.
+- Preserve local data boundaries, operation history, strict CSP, and English/Traditional Chinese UI.
+- Keep source tests, package checks, isolated installed acceptance, and manual dictation/recording evidence distinct.
+
 ## Unreleased
 
 - Add a read-only versioned coordination endpoint for AI Center, with opaque device handles, same-name selection, safe summaries and exact detail opening.
