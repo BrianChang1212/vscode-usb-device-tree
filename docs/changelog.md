@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add a read-only versioned coordination endpoint for AI Center, with opaque device handles, same-name selection, safe summaries and exact detail opening.
+- Reject replaced and previously disconnected targets, preserve uncertainty after scan failures, and allow refreshing a tree before its view is opened.
+- Verify synthetic extension-host scenarios. No native helper or JSON schema changes; installed and real-device acceptance are pending.
+
 ## 2026-11-07 — 0.14.0 — UI — Linked detail styling and synchronization
 
 - Unified compact detail styling with the topology sidebar while preserving theme support and all four detail categories.

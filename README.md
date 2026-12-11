@@ -1,5 +1,7 @@
 # VS Code USB Device Tree
 
+> **Coordination development (2026-12-12):** the local versioned `usbDeviceTree.coordinate` command supports describe, query, refresh and open. Target handles are opaque and invalidated after observed disconnection or identity changes. Summaries expose only display data, connection state, VID/PID and COM names; raw serial numbers and device paths stay in this extension. Synthetic source tests do not replace installed or physical-device acceptance, which remain pending.
+
 ![USB Device Tree extension icon](resources/extension-icon.png)
 
 A Windows x64 extension that shows USB host controllers, root hubs, downstream hubs, physical ports, and connected devices in VS Code. Install the VSIX to use it; no separate query tool is required.

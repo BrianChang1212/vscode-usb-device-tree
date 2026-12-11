@@ -1,4 +1,5 @@
 const vscode = require('vscode');
+const { createCoordination } = require('./coordination');
 const path = require('node:path');
 
 const { AutoRefreshScheduler } = require('./auto-refresh');
@@ -24,6 +25,8 @@ class UsbDeviceTreeProvider {
     this.staleReason = undefined;
     this.partialFailures = 0;
     this.searchQuery = '';
+    this.generation = 0;
+    this.observedAt = null;
     this.onDidChangeTreeDataEmitter = new vscode.EventEmitter();
     this.onDidChangeTreeData = this.onDidChangeTreeDataEmitter.event;
   }
@@ -32,6 +35,8 @@ class UsbDeviceTreeProvider {
     const nextNodes = toTreeNodes(topology.controllers, '', this.t);
     this.highlights?.apply(this.allNodes, nextNodes);
     this.allNodes = nextNodes;
+    this.generation++;
+    this.observedAt = new Date().toISOString();
     this.nodes = filterTreeNodes(this.allNodes, this.searchQuery);
     this.rebuildNodeMap();
     this.stale = false;
@@ -173,6 +178,12 @@ function activate(context) {
   }, undefined, context.subscriptions);
 
   context.subscriptions.push(
+    vscode.commands.registerCommand('usbDeviceTree.coordinate', createCoordination({
+      vscode, provider, selected: () => treeView.selectedId, busy: () => refreshing,
+      watch: listener => context.subscriptions.push(provider.onDidChangeTreeData(listener)),
+      refresh: () => vscode.commands.executeCommand('usbDeviceTree.refresh'),
+      open: async node => { rememberSelection(node); provider.setSearchQuery(''); detailsPanel.show(detailState(node)); treeView.update(); },
+    })),
     vscode.commands.registerCommand('usbDeviceTree.expandAll', async () => {
       treeView.expandAll();
     }),
