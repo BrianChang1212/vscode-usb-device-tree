@@ -1,6 +1,8 @@
 # VS Code USB Device Tree
 
-> **Coordination development (2026-12-12):** the local versioned `usbDeviceTree.coordinate` command supports describe, query, refresh and open. Target handles are opaque and invalidated after observed disconnection or identity changes. Summaries expose only display data, connection state, VID/PID and COM names; raw serial numbers and device paths stay in this extension. Synthetic source tests do not replace installed or physical-device acceptance, which remain pending.
+Coordination release 0.15.0 adds versioned local operations for AI Center. The release passed source tests, package checks and isolated installed fixture acceptance; these remain separate evidence layers. Real Windows dictation and real recording remain manual acceptance; fixture results do not establish either. See the existing coordination sections below.
+
+> **Coordination development (2026-12-12):** the local versioned `usbDeviceTree.coordinate` command supports describe, query, refresh and open. Target handles are opaque and invalidated after observed disconnection or identity changes. Summaries expose only display data, connection state, VID/PID and COM names; raw serial numbers and device paths stay in this extension. Source, packaged payload and isolated installed checks passed, including readonly native enumeration; broad physical-topology coverage remains manual.
 
 ![USB Device Tree extension icon](resources/extension-icon.png)
 
