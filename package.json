@@ -3,7 +3,7 @@
   "displayName": "USB Device Tree",
   "description": "Browse Windows USB controllers, hubs, ports, and connected devices in VS Code.",
   "icon": "resources/extension-icon.png",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "publisher": "brian-chang",
   "repository": {
     "type": "git",
@@ -31,7 +31,7 @@
   "files": [
     "source/",
     "resources/",
-    "docs/",
+    "docs/*.md",
     "native/bin/win32-x64/usb-topology.exe",
     "l10n/",
     "package.nls.json",

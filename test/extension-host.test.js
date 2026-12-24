@@ -35,7 +35,7 @@ test('activates the contributed webview and routes its toolbar commands', async 
       executeCommand(id, ...args) { return Promise.resolve(commands.get(id)?.(...args)); },
     },
     workspace: {
-      getConfiguration() { return { get(_key, fallback) { return fallback; } }; },
+      getConfiguration() { return { get(key, fallback) { return key === 'autoRefreshEnabled' ? false : fallback; } }; },
       onDidChangeConfiguration() { return { dispose() {} }; },
     },
   };
@@ -50,7 +50,7 @@ test('activates the contributed webview and routes its toolbar commands', async 
   const context = { extensionPath: 'extension', extensionUri: 'extension', subscriptions: [] };
   extension.activate(context);
   const view = {
-    visible: false,
+    visible: true,
     onDidChangeVisibility() { return { dispose() {} }; },
     webview: {
       cspSource: 'vscode-resource:',

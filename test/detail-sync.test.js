@@ -38,7 +38,7 @@ function host(t) {
       registerCommand(id, run) { commands.set(id, run); return { dispose() {} }; },
       executeCommand(id, ...args) { return Promise.resolve(commands.get(id)?.(...args)); },
     },
-    workspace: { getConfiguration() { return { get: (_key, fallback) => fallback }; },
+    workspace: { getConfiguration() { return { get: (key, fallback) => key === 'autoRefreshEnabled' ? false : fallback }; },
       onDidChangeConfiguration() { return { dispose() {} }; } },
   };
   const originalLoad = Module._load;
@@ -54,7 +54,7 @@ function host(t) {
   try { extension = require('../source/extension'); } finally { Module._load = originalLoad; }
   const context = { extensionPath: 'fixture', extensionUri: 'fixture', subscriptions: [] };
   extension.activate(context);
-  provider.resolveWebviewView({ visible: false, onDidChangeVisibility() {}, webview: {
+  provider.resolveWebviewView({ visible: true, onDidChangeVisibility() {}, webview: {
     cspSource: 'fixture:', asWebviewUri: value => value,
     onDidReceiveMessage: listener => { receive = listener; },
     postMessage: value => { sent.push(value); return Promise.resolve(true); },

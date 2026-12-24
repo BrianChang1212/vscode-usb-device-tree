@@ -21,7 +21,7 @@ const sampleNode = { label: 'Port 5: Radio', port: 5, status: 'connected',
   vendorId: 0x0489, productId: 0xe122, speed: 'full', deviceClass: 0xe0,
   detailSections: [
     { title: 'Physical Port', text: 'Status: connected\nPort: 5' },
-    { title: 'USB Device', text: 'Speed: full\nVendor ID: 0x0489\nManufacturer: Foxconn\nPnP driverInf: oem42.inf\nDevice descriptor bytes: 1201' },
+    { title: 'USB Device', text: 'Speed: full\nVendor ID: 0x0489\nManufacturer: SyntheticVendor\nPnP driverInf: oem42.inf\nDevice descriptor bytes: 1201' },
   ] };
 
 test('sidebar HTML renders English with lang=en and no Chinese', () => {
@@ -60,18 +60,18 @@ test('sidebar string table is fully translated for the browser-side tree', () =>
 test('tree labels and metadata translate while USB-sourced names and VID/PID stay as-is', () => {
   const topology = [{ type: 'controller', name: 'Intel xHCI', ports: [
     { type: 'port', port: 1, status: 'connected', children: [{ type: 'device', vendorId: 0x0489, productId: 0xe122,
-      pnpProperties: { friendlyName: 'Foxconn Radio' } }] },
+      pnpProperties: { friendlyName: 'SyntheticVendor Radio' } }] },
     { type: 'port', port: 2, status: 'disconnected' },
   ] }];
   const zhNodes = toTreeNodes(topology, '', zhT);
   assert.equal(zhNodes[0].label, 'Intel xHCI');
-  assert.equal(zhNodes[0].children[0].label, '連接埠 1：Foxconn Radio');
+  assert.equal(zhNodes[0].children[0].label, '連接埠 1：SyntheticVendor Radio');
   assert.equal(zhNodes[0].children[1].label, '連接埠 2：未連線');
   assert.equal(presentTree(zhNodes, undefined, false, zhT)[0].meta, '2 個分支');
   assert.equal(presentTree(zhNodes, undefined, false, zhT)[0].children[0].meta, 'VID 0489 · PID e122');
   assert.equal(presentTree(zhNodes, undefined, true, zhT)[0].meta, '上次成功的資料');
   const enNodes = toTreeNodes(topology);
-  assert.equal(enNodes[0].children[0].label, 'Port 1: Foxconn Radio');
+  assert.equal(enNodes[0].children[0].label, 'Port 1: SyntheticVendor Radio');
   assert.equal(enNodes[0].children[1].label, 'Port 2: disconnected');
   const bare = toTreeNodes([{ type: 'controller', name: 'x', ports: [{ type: 'port', port: 3, status: 'connected' }] }], '', zhT);
   assert.equal(bare[0].children[0].label, '連接埠 3：已連線');
@@ -110,7 +110,7 @@ test('detail panel renders Traditional Chinese and leaves USB-sourced values unt
   assert.match(html, /連線狀態/);
   assert.match(html, /USB 速度/);
   assert.match(html, /製造商/);
-  assert.match(html, /Foxconn/);
+  assert.match(html, /SyntheticVendor/);
   assert.match(html, /VID 0489/);
   assert.match(html, /Full Speed/);
   assert.match(html, /oem42\.inf/);
@@ -153,7 +153,7 @@ test('extension layer sends notifications, InputBox and view HTML through vscode
       executeCommand(id, ...args) { return Promise.resolve(commands.get(id)?.(...args)); },
     },
     workspace: {
-      getConfiguration() { return { get(_key, fallback) { return fallback; } }; },
+      getConfiguration() { return { get(key, fallback) { return key === 'autoRefreshEnabled' ? false : fallback; } }; },
       onDidChangeConfiguration() { return { dispose() {} }; },
     },
   };
@@ -171,7 +171,7 @@ test('extension layer sends notifications, InputBox and view HTML through vscode
   extension.activate(context);
   const sent = [];
   const view = {
-    visible: false,
+    visible: true,
     onDidChangeVisibility() { return { dispose() {} }; },
     webview: { cspSource: 'vscode-resource:', asWebviewUri: (uri) => uri, onDidReceiveMessage() {},
       postMessage: (message) => { sent.push(message); return Promise.resolve(true); } },

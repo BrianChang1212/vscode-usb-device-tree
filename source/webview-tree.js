@@ -93,7 +93,8 @@ class UsbTreeWebview {
   expandAll() { void this.view?.webview.postMessage({ type: 'expandAll' }); }
 
   update() {
-    void this.view?.webview.postMessage({
+    if (!this.view || this.view.visible === false) return;
+    void this.view.webview.postMessage({
       type: 'state', nodes: presentTree(this.provider.nodes, this.highlights, this.provider.stale, this.t),
       strings: sidebarStrings(this.t),
       query: this.provider.searchQuery, message: this.message || '',
@@ -103,7 +104,7 @@ class UsbTreeWebview {
     });
   }
 
-  dispose() { this.visibilityEmitter.dispose(); this.selectionEmitter.dispose(); }
+  dispose() { this.view = undefined; this.visibilityEmitter.dispose(); this.selectionEmitter.dispose(); }
 }
 
 module.exports = { presentTree, renderTreeHtml, sidebarStrings, UsbTreeWebview };

@@ -160,7 +160,9 @@ function activate(context) {
 
   context.subscriptions.push({ dispose: () => autoRefresh.stop() }, watcher,
     { dispose: () => highlights.dispose() },
-    vscode.window.registerWebviewViewProvider('usbDeviceTree.devices', treeView),
+    vscode.window.registerWebviewViewProvider('usbDeviceTree.devices', treeView, {
+      webviewOptions: { retainContextWhenHidden: true },
+    }),
     treeView, provider.onDidChangeTreeDataEmitter,
     provider.onDidChangeTreeData(() => updateMessage()));
 
