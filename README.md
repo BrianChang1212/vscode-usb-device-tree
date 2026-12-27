@@ -14,6 +14,8 @@ The bundled native helper queries the topology through Windows USB device interf
 
 ## Sidebar switching source checks
 
+Version 0.15.2. Restarting auto-refresh during a pending scan now leaves only one polling timer.
+
 The 0.15.1 sidebar lifecycle change retains its renderer context while hidden, keeping the same document and scroll position during extension switching. Existing search, expanded branches and selection continue to use their existing state. Visibility still controls automatic refresh and device watching; manual refresh, pause/resume and in-flight query suppression are unchanged.
 
 Six synthetic fake-host lifecycle tests cover retained documents and scroll, zero hidden state messages, current cached state on return without another query, and no state messages after disposal. The final complete source suite passes 115/115 tests. These checks model host lifecycle behavior; they do not establish real VS Code frame latency, memory cost or physical USB support. Version 0.15.1 has been packaged and installed; two basic daily switching cycles passed. No native helper build or hardware test was performed.

@@ -3,7 +3,7 @@
   "displayName": "USB Device Tree",
   "description": "Browse Windows USB controllers, hubs, ports, and connected devices in VS Code.",
   "icon": "resources/extension-icon.png",
-  "version": "0.15.1",
+  "version": "0.15.2",
   "publisher": "brian-chang",
   "repository": {
     "type": "git",

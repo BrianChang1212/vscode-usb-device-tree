@@ -6,6 +6,7 @@ class AutoRefreshScheduler {
     this.intervalMs = undefined;
     this.timer = undefined;
     this.running = false;
+    this.refreshing = false;
   }
 
   start(intervalMs) {
@@ -29,18 +30,22 @@ class AutoRefreshScheduler {
   }
 
   scheduleNext() {
-    this.timer = this.setTimeoutImpl(async () => {
+    if (this.refreshing) return;
+    const timer = this.setTimeoutImpl(async () => {
+      if (!this.running || this.timer !== timer) return;
       this.timer = undefined;
-      if (!this.running) return;
+      this.refreshing = true;
 
       try {
         await this.refresh();
       } catch {
         // The refresh command owns user-facing and stale-data error handling.
       } finally {
+        this.refreshing = false;
         if (this.running) this.scheduleNext();
       }
     }, this.intervalMs);
+    this.timer = timer;
   }
 }
 

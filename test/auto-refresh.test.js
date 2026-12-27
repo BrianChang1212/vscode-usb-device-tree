@@ -73,6 +73,50 @@ test('does not schedule overlapping refreshes while a run is still pending', asy
   scheduler.stop();
 });
 
+test('restart and interval changes during refresh schedule only the latest interval after completion', async () => {
+  const clock = createClock();
+  let resolveRefresh;
+  const scheduler = new AutoRefreshScheduler(
+    () => new Promise((resolve) => { resolveRefresh = resolve; }),
+    { setTimeoutImpl: clock.setTimeout, clearTimeoutImpl: clock.clearTimeout },
+  );
+
+  scheduler.start(1000);
+  const running = clock.timers[0].callback();
+  scheduler.stop();
+  scheduler.start(1000);
+  scheduler.start(3000);
+  const pending = () => clock.timers.slice(1).filter((timer) => !timer.cancelled);
+  const beforeCompletion = pending().length;
+  resolveRefresh();
+  await running;
+
+  assert.equal(pending().length, 1);
+  assert.equal(beforeCompletion, 0);
+  assert.equal(pending()[0].delay, 3000);
+  scheduler.stop();
+  assert.equal(pending().length, 0);
+});
+
+test('a cancelled callback after restart cannot refresh or detach the new timer', async () => {
+  const clock = createClock();
+  let refreshCount = 0;
+  const scheduler = new AutoRefreshScheduler(
+    () => { refreshCount += 1; },
+    { setTimeoutImpl: clock.setTimeout, clearTimeoutImpl: clock.clearTimeout },
+  );
+
+  scheduler.start(1000);
+  scheduler.stop();
+  scheduler.start(1000);
+  await clock.timers[0].callback();
+  scheduler.stop();
+
+  assert.equal(refreshCount, 0);
+  assert.equal(clock.timers[1].cancelled, true);
+  assert.equal(clock.timers.length, 2);
+});
+
 test('schedules another attempt after a failed refresh', async () => {
   const clock = createClock();
   const scheduler = new AutoRefreshScheduler(
